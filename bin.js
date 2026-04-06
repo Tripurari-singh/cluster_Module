@@ -1,24 +1,21 @@
+
 import cluster from "cluster";
 import os from "os";
 import { app } from "./index.js";
 
-
 const totalCPUs = os.cpus().length;
 const port = 3000;
 
-if(cluster.isPrimary){
+if (cluster.isPrimary) {
+    console.log(`Primary ${process.pid} is running`);
+    console.log(`Forking ${totalCPUs} workers...`);
 
-    console.log(`Number of CPUs ${totalCPUs}`)
-    console.log(`Primary ${process.pid} is Running `)
-
-    // Forking Logic
-    for(let i = 0;i<totalCPUs ; i++){
-            console.log("forked");
-            cluster.fork();
+    for (let i = 0; i < totalCPUs; i++) {
+        cluster.fork();
     }
 
-}else{
-    app.listen(3000 , () => {
-        console.log(`Listening on port ${port}`)
-    })
+} else {
+    app.listen(port, () => {
+        console.log(`Worker ${process.pid} listening on port ${port}`);
+    });
 }
